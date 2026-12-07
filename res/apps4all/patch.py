@@ -4,25 +4,27 @@ Run from the repo root, after checkout with submodules:  python3 res/apps4all/pa
 
 - The built-in server and key become ours (no settings for the customer to type).
 - OVERWRITE_SETTINGS is checked before the user's own settings, so these values cannot be
-  changed from the app: WebSocket on (through the Cloudflare tunnel, port 443 only), our
-  ID/relay/API server, and no update checks (an update would install stock RustDesk,
-  which uses the public servers).
+  changed from the app: our ID/relay server, WebSocket off, and no update checks (an
+  update would install stock RustDesk, which uses the public servers).
+
+The server is sesmo, reached directly: rds.apps4all.net is a DNS-only A record to the home
+IP, with TCP 21115-21117 and UDP 21116 forwarded to it. WebSocket through the Cloudflare
+tunnel is not an option: the OSS hbbs answers RegisterPk over TCP/WebSocket with
+NOT_SUPPORT, so a device could never register.
 """
 
 import pathlib
 import re
 import sys
 
-HOST = "rd.apps4all.net"
+HOST = "rds.apps4all.net"
 KEY = "vgvNNt7iKiSoMRSd2mQMkmirkzy7z30T0HjgWui2bfk="
 
 OVERWRITE = {
     "custom-rendezvous-server": HOST,
     "relay-server": HOST,
-    # An https API server is what makes the client use wss:// (see check_ws in websocket.rs)
-    "api-server": f"https://{HOST}",
     "key": KEY,
-    "allow-websocket": "Y",
+    "allow-websocket": "N",
     "allow-auto-update": "N",
     "enable-check-update": "N",
 }
@@ -46,4 +48,4 @@ for pattern, new in replacements:
         sys.exit(f"apps4all patch: expected one match for {pattern!r}, found {count}")
 
 path.write_text(src, encoding="utf-8")
-print(f"apps4all patch applied: {HOST}, websocket on, updates off")
+print(f"apps4all patch applied: {HOST}, websocket off, updates off")

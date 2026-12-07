@@ -1,6 +1,6 @@
 name: APPS4ALL Support build
 
-# Builds the customer remote-support client: RustDesk with our server, key and WebSocket mode
+# Builds the customer remote-support client: RustDesk with our server and key
 # baked in (res/apps4all/patch.py), Windows x64 only for now (other platforms are off in
 # flutter-build.yml). Publishes to the "apps4all-support" release, as rustdesk-<ver>-x86_64.exe
 # and as apps4all-support.exe, the stable name www.apps4all.net/support links to.
