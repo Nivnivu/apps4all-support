@@ -1,0 +1,34 @@
+name: APPS4ALL Support build
+
+# Builds the customer remote-support client: RustDesk with our server, key and WebSocket mode
+# baked in (res/apps4all/patch.py), Windows x64 only for now (other platforms are off in
+# flutter-build.yml). Publishes to the "apps4all-support" release, as rustdesk-<ver>-x86_64.exe
+# and as apps4all-support.exe, the stable name www.apps4all.net/support links to.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/flutter-build.yml
+    secrets: inherit
+    with:
+      upload-artifact: true
+      upload-tag: apps4all-support
+
+  stable-name:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish apps4all-support.exe
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh release download apps4all-support -R "$REPO" -p 'rustdesk-*-x86_64.exe' -O apps4all-support.exe
+          ls -l apps4all-support.exe
+          gh release upload apps4all-support apps4all-support.exe -R "$REPO" --clobber
+          gh release edit apps4all-support -R "$REPO" --title "APPS4ALL Support" \
+            --notes "Remote support client for APPS4ALL customers: www.apps4all.net/support. Built from this repository with res/apps4all/patch.py."
